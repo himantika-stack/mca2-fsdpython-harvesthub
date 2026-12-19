@@ -95,7 +95,11 @@ use_ssl = (
     or (db_host and any(cloud in db_host.lower() for cloud in ["tidbcloud.com", "aivencloud.com", "aws.com", "rds.amazonaws.com"]))
 )
 if use_ssl:
-    mysql_options["ssl"] = {"ssl_mode": "REQUIRED"}
+    # mysqlclient expects ssl_mode as a top-level connection option. Putting it
+    # inside the ssl dictionary silently leaves the connection unencrypted,
+    # which PingCAP TiDB Cloud rejects.
+    mysql_options["ssl"] = {}
+    mysql_options["ssl_mode"] = "REQUIRED"
 
 DATABASES = {
     "default": {
