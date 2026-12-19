@@ -1,4 +1,10 @@
-const rawBaseUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+// Vercel proxies /api to the Render service (see the root vercel.json).  Keeping
+// browser requests same-origin there avoids third-party session-cookie issues
+// and prevents a stale VITE_API_URL from bypassing that proxy after deployment.
+const isVercelDeployment = typeof window !== "undefined" && /(^|\.)vercel\.app$/i.test(window.location.hostname);
+const rawBaseUrl = isVercelDeployment
+  ? ""
+  : (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
 export const API_ROOT = rawBaseUrl ? `${rawBaseUrl}/api` : "/api";
 
 let inMemoryCsrfToken = "";
